@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
@@ -22,6 +23,10 @@ public class StepWizard : MonoBehaviour
     [Header("Текст результату (Крок 3)")]
     [SerializeField] private TextMeshProUGUI summaryResultText;
 
+    [Header("Телеметрія (REST API)")]
+    [SerializeField] private WorkshopApiClient apiClient;
+    [SerializeField] private TelemetryDashboardUI dashboardUI;
+
     private bool _hasTablet;
     private bool _hasStep1;
     private bool _hasStep2;
@@ -31,13 +36,20 @@ public class StepWizard : MonoBehaviour
     private bool _hasSafetyToggle;
     private bool _hasAutoToggle;
     private bool _hasSummaryText;
+    private bool _hasApiClient;
+    private bool _hasDashboardUI;
 
     private float _savedPower = 50f;
     private bool _savedSafety = true;
     private bool _savedAutoCalibration = false;
 
     private int _currentStep = 1;
-    
+    private string _sessionId;
+    private float _wizardStartTime;
+    private int _errorCount;
+    private string _baseSummaryText;
+    private WizardTelemetryReport _lastReport;
+
     private Canvas _canvas;
     private bool _hasCanvas;
 
@@ -54,6 +66,19 @@ public class StepWizard : MonoBehaviour
         _hasSafetyToggle = safetyToggle != null;
         _hasAutoToggle = autoCalibrationToggle != null;
         _hasSummaryText = summaryResultText != null;
+
+        if (apiClient == null)
+        {
+            apiClient = FindFirstObjectByType<WorkshopApiClient>();
+        }
+
+        if (dashboardUI == null)
+        {
+            dashboardUI = FindFirstObjectByType<TelemetryDashboardUI>();
+        }
+
+        _hasApiClient = apiClient != null;
+        _hasDashboardUI = dashboardUI != null;
     }
 
     private void Start()
@@ -110,7 +135,11 @@ public class StepWizard : MonoBehaviour
         if (_hasStep2) step2FormPanel.SetActive(_currentStep == 2);
         if (_hasStep3) step3ResultPanel.SetActive(_currentStep == 3);
 
-        if (_currentStep == 3)
+        if (_currentStep == 1)
+        {
+            StartNewSession();
+        }
+        else if (_currentStep == 3)
         {
             GenerateSummary();
         }
@@ -138,12 +167,23 @@ public class StepWizard : MonoBehaviour
         if (_hasSafetyToggle) _savedSafety = safetyToggle.isOn;
         if (_hasAutoToggle) _savedAutoCalibration = autoCalibrationToggle.isOn;
 
-        Debug.Log($"[StepWizard] Збережено: Потужність={_savedPower}%, Безпека={_savedSafety}, Автокалібрування={_savedAutoCalibration}");
+        if (!_savedSafety)
+        {
+            _errorCount++;
+        }
+
+        if (_savedPower < 10f || _savedPower > 90f)
+        {
+            _errorCount++;
+        }
+
+        Debug.Log($"[StepWizard] Збережено: Потужність={_savedPower}%, Безпека={_savedSafety}, Автокалібрування={_savedAutoCalibration}, Помилки={_errorCount}");
         NextStep();
     }
 
     public void ResetFormValues()
     {
+        _errorCount++;
         _savedPower = 50f;
         _savedSafety = true;
         _savedAutoCalibration = false;
@@ -156,18 +196,109 @@ public class StepWizard : MonoBehaviour
         Debug.Log("[StepWizard] Значення скинуто.");
     }
 
+    public void ResendLastReport()
+    {
+        if (_lastReport == null)
+        {
+            BuildReport();
+        }
+
+        SendCurrentReport();
+    }
+
+    private void StartNewSession()
+    {
+        _sessionId = Guid.NewGuid().ToString("N").Substring(0, 8).ToUpperInvariant();
+        _wizardStartTime = Time.realtimeSinceStartup;
+        _errorCount = 0;
+    }
+
+    private void BuildReport()
+    {
+        if (string.IsNullOrEmpty(_sessionId))
+        {
+            StartNewSession();
+        }
+
+        float elapsed = Mathf.Max(0.1f, Time.realtimeSinceStartup - _wizardStartTime);
+        _lastReport = new WizardTelemetryReport
+        {
+            sessionId = _sessionId,
+            durationSeconds = Mathf.Round(elapsed * 10f) / 10f,
+            errorCount = _errorCount,
+            powerPercent = Mathf.RoundToInt(_savedPower),
+            safetyEnabled = _savedSafety,
+            autoCalibration = _savedAutoCalibration,
+            completedAtUtc = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ")
+        };
+    }
+
     private void GenerateSummary()
     {
-        if (_hasSummaryText)
-        {
-            string safetyStr = _savedSafety ? "<color=green>УВІМКНЕНО</color>" : "<color=red>ВИМКНЕНО</color>";
-            string autoStr = _savedAutoCalibration ? "<color=green>АКТИВНА</color>" : "<color=yellow>РУЧНА</color>";
+        BuildReport();
 
-            summaryResultText.text = $"<b>ПІДСУМОК НАЛАШТУВАННЯ:</b>\n\n" +
-                                     $"• Рівень потужності: <b>{Mathf.RoundToInt(_savedPower)}%</b>\n" +
-                                     $"• Контур безпеки: {safetyStr}\n" +
-                                     $"• Автокалібрування: {autoStr}\n\n" +
-                                     $"<color=#00ffc8>Система готова до роботи!</color>";
+        string safetyStr = _savedSafety ? "<color=green>УВІМКНЕНО</color>" : "<color=red>ВИМКНЕНО</color>";
+        string autoStr = _savedAutoCalibration ? "<color=green>АКТИВНА</color>" : "<color=yellow>РУЧНА</color>";
+
+        _baseSummaryText =
+            $"<b>ПІДСУМОК НАЛАШТУВАННЯ:</b>\n" +
+            $"• ID сесії: <b>{_lastReport.sessionId}</b> | Час: <b>{_lastReport.durationSeconds:F1} с</b> | Помилок: <b>{_lastReport.errorCount}</b>\n" +
+            $"• Рівень потужності: <b>{_lastReport.powerPercent}%</b>\n" +
+            $"• Контур безпеки: {safetyStr} | Автокалібр.: {autoStr}\n";
+
+        SendCurrentReport();
+    }
+
+    private void SendCurrentReport()
+    {
+        if (_hasSummaryText && !string.IsNullOrEmpty(_baseSummaryText))
+        {
+            summaryResultText.text = _baseSummaryText + "\n<color=#facc15>Сервер: Надсилання звіту (POST)...</color>";
+        }
+
+        if (_hasDashboardUI)
+        {
+            dashboardUI.UpdateLastReportSummary(_lastReport, null, null);
+        }
+
+        if (!_hasApiClient)
+        {
+            if (_hasSummaryText && !string.IsNullOrEmpty(_baseSummaryText))
+            {
+                summaryResultText.text = _baseSummaryText + "\n<color=#ff6b6b>Сервер: WorkshopApiClient не знайдено</color>";
+            }
+            return;
+        }
+
+        apiClient.SendWizardReport(_lastReport, OnReportSentSuccess, OnReportSentError);
+    }
+
+    private void OnReportSentSuccess(ReportSubmitResponse response)
+    {
+        string reportId = response != null ? response.reportId : "OK";
+        string verdict = response != null ? response.verdict : "ACCEPTED";
+
+        if (_hasSummaryText && !string.IsNullOrEmpty(_baseSummaryText))
+        {
+            summaryResultText.text = _baseSummaryText + $"\n<color=#00ffc8>Сервер: Звіт збережено ({reportId} | {verdict})</color>";
+        }
+
+        if (_hasDashboardUI)
+        {
+            dashboardUI.UpdateLastReportSummary(_lastReport, response, null);
+        }
+    }
+
+    private void OnReportSentError(string errorMessage)
+    {
+        if (_hasSummaryText && !string.IsNullOrEmpty(_baseSummaryText))
+        {
+            summaryResultText.text = _baseSummaryText + $"\n<color=#ff6b6b>Сервер: {errorMessage}</color>";
+        }
+
+        if (_hasDashboardUI)
+        {
+            dashboardUI.UpdateLastReportSummary(_lastReport, null, errorMessage);
         }
     }
 }

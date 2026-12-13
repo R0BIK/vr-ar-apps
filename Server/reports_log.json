@@ -1,0 +1,184 @@
+[
+  {
+    "reportId": "RPT-0001",
+    "receivedAtUtc": "2026-12-11T01:23:23Z",
+    "verdict": "ACCEPTED",
+    "payload": {
+      "sessionId": "84C9A12D",
+      "durationSeconds": 105.4000015258789,
+      "errorCount": 0,
+      "powerPercent": 50,
+      "safetyEnabled": true,
+      "autoCalibration": false,
+      "completedAtUtc": "2026-12-11T01:23:22Z"
+    }
+  },
+  {
+    "reportId": "RPT-0002",
+    "receivedAtUtc": "2026-12-11T20:09:18Z",
+    "verdict": "ACCEPTED",
+    "payload": {
+      "sessionId": "C91AE00F",
+      "durationSeconds": 56.5,
+      "errorCount": 0,
+      "powerPercent": 50,
+      "safetyEnabled": true,
+      "autoCalibration": false,
+      "completedAtUtc": "2026-12-11T20:09:18Z"
+    }
+  },
+  {
+    "reportId": "RPT-0003",
+    "receivedAtUtc": "2026-12-11T20:09:53Z",
+    "verdict": "ACCEPTED",
+    "payload": {
+      "sessionId": "C91AE00F",
+      "durationSeconds": 91.19999694824219,
+      "errorCount": 0,
+      "powerPercent": 53,
+      "safetyEnabled": true,
+      "autoCalibration": true,
+      "completedAtUtc": "2026-12-11T20:09:52Z"
+    }
+  },
+  {
+    "reportId": "RPT-0004",
+    "receivedAtUtc": "2026-12-11T20:10:14Z",
+    "verdict": "ACCEPTED",
+    "payload": {
+      "sessionId": "C91AE00F",
+      "durationSeconds": 91.19999694824219,
+      "errorCount": 0,
+      "powerPercent": 53,
+      "safetyEnabled": true,
+      "autoCalibration": true,
+      "completedAtUtc": "2026-12-11T20:09:52Z"
+    }
+  },
+  {
+    "reportId": "RPT-0005",
+    "receivedAtUtc": "2026-12-11T20:10:19Z",
+    "verdict": "ACCEPTED",
+    "payload": {
+      "sessionId": "C91AE00F",
+      "durationSeconds": 91.19999694824219,
+      "errorCount": 0,
+      "powerPercent": 53,
+      "safetyEnabled": true,
+      "autoCalibration": true,
+      "completedAtUtc": "2026-12-11T20:09:52Z"
+    }
+  },
+  {
+    "reportId": "RPT-0006",
+    "receivedAtUtc": "2026-12-11T20:10:21Z",
+    "verdict": "ACCEPTED",
+    "payload": {
+      "sessionId": "C91AE00F",
+      "durationSeconds": 91.19999694824219,
+      "errorCount": 0,
+      "powerPercent": 53,
+      "safetyEnabled": true,
+      "autoCalibration": true,
+      "completedAtUtc": "2026-12-11T20:09:52Z"
+    }
+  },
+  {
+    "reportId": "RPT-0007",
+    "receivedAtUtc": "2026-12-11T20:14:51Z",
+    "verdict": "ACCEPTED",
+    "payload": {
+      "sessionId": "C91AE00F",
+      "durationSeconds": 91.19999694824219,
+      "errorCount": 0,
+      "powerPercent": 53,
+      "safetyEnabled": true,
+      "autoCalibration": true,
+      "completedAtUtc": "2026-12-11T20:09:52Z"
+    }
+  },
+  {
+    "reportId": "RPT-0008",
+    "receivedAtUtc": "2026-12-11T20:15:15Z",
+    "verdict": "REVIEW_REQUIRED",
+    "payload": {
+      "sessionId": "C91AE00F",
+      "durationSeconds": 413.6000061035156,
+      "errorCount": 1,
+      "powerPercent": 81,
+      "safetyEnabled": true,
+      "autoCalibration": true,
+      "completedAtUtc": "2026-12-11T20:15:15Z"
+    }
+  },
+  {
+    "reportId": "RPT-0009",
+    "receivedAtUtc": "2026-12-11T20:15:43Z",
+    "verdict": "REVIEW_REQUIRED",
+    "payload": {
+      "sessionId": "C91AE00F",
+      "durationSeconds": 441.8999938964844,
+      "errorCount": 2,
+      "powerPercent": 1,
+      "safetyEnabled": true,
+      "autoCalibration": true,
+      "completedAtUtc": "2026-12-11T20:15:43Z"
+    }
+  },
+  {
+    "reportId": "RPT-0010",
+    "receivedAtUtc": "2026-12-11T20:16:16Z",
+    "verdict": "REVIEW_REQUIRED",
+    "payload": {
+      "sessionId": "C91AE00F",
+      "durationSeconds": 441.8999938964844,
+      "errorCount": 2,
+      "powerPercent": 1,
+      "safetyEnabled": true,
+      "autoCalibration": true,
+      "completedAtUtc": "2026-12-11T20:15:43Z"
+    }
+  },
+  {
+    "reportId": "RPT-0011",
+    "receivedAtUtc": "2026-12-11T20:16:18Z",
+    "verdict": "REVIEW_REQUIRED",
+    "payload": {
+      "sessionId": "C91AE00F",
+      "durationSeconds": 441.8999938964844,
+      "errorCount": 2,
+      "powerPercent": 1,
+      "safetyEnabled": true,
+      "autoCalibration": true,
+      "completedAtUtc": "2026-12-11T20:15:43Z"
+    }
+  },
+  {
+    "reportId": "RPT-0012",
+    "receivedAtUtc": "2026-12-13T09:29:26Z",
+    "verdict": "ACCEPTED",
+    "payload": {
+      "sessionId": "69D8C39F",
+      "durationSeconds": 905.5,
+      "errorCount": 0,
+      "powerPercent": 50,
+      "safetyEnabled": true,
+      "autoCalibration": false,
+      "completedAtUtc": "2026-12-13T09:29:25Z"
+    }
+  },
+  {
+    "reportId": "RPT-0013",
+    "receivedAtUtc": "2026-12-13T09:30:01Z",
+    "verdict": "ACCEPTED",
+    "payload": {
+      "sessionId": "69D8C39F",
+      "durationSeconds": 905.5,
+      "errorCount": 0,
+      "powerPercent": 50,
+      "safetyEnabled": true,
+      "autoCalibration": false,
+      "completedAtUtc": "2026-12-13T09:29:25Z"
+    }
+  }
+]
